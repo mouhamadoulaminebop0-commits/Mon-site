@@ -19,7 +19,10 @@ export default function VideosSection() {
   const allVideos = Object.entries(videoCatalog).flatMap(([courseId, list]) =>
     list.map((video) => ({ ...video, courseId })),
   );
-  const filtered = lang === "Tous" ? allVideos : allVideos.filter((v) => v.courseId === lang);
+  const uniqueVideos = allVideos.filter(
+    (video, index, arr) => arr.findIndex((item) => item.id === video.id) === index,
+  );
+  const filtered = lang === "Tous" ? uniqueVideos : allVideos.filter((v) => v.courseId === lang);
 
   return (
     <section id="videos" className="scroll-mt-8 overflow-hidden bg-[#0b1722] py-24 text-white md:py-32">

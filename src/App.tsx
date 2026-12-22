@@ -419,16 +419,18 @@ export default function App() {
             <button onClick={() => goSection("videos")} className="nav-link">Vidéos</button>
             <button onClick={() => goSection("communaute")} className="nav-link">Communauté</button>
           </nav>
-          <div className="hidden items-center gap-3 md:flex">
-            <button onClick={() => setShowSearch((value) => !value)} className="icon-button-dark" aria-label="Rechercher">
-              <Search size={18} />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden items-center gap-3 md:flex">
+              <button onClick={() => setShowSearch((value) => !value)} className="icon-button-dark" aria-label="Rechercher">
+                <Search size={18} />
+              </button>
+              <button onClick={() => setShowLogin(true)} className="rounded-full px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10">Se connecter</button>
+              <button onClick={() => setShowOrientation(true)} className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#111820] transition hover:bg-[#ff6b47] hover:text-white">Je me lance</button>
+            </div>
+            <button onClick={() => setMobileMenu((value) => !value)} className="icon-button-dark lg:hidden" aria-label="Ouvrir le menu">
+              {mobileMenu ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <button onClick={() => setShowLogin(true)} className="rounded-full px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10">Se connecter</button>
-            <button onClick={() => setShowOrientation(true)} className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#111820] transition hover:bg-[#ff6b47] hover:text-white">Je me lance</button>
           </div>
-          <button onClick={() => setMobileMenu((value) => !value)} className="icon-button-dark md:hidden" aria-label="Ouvrir le menu">
-            {mobileMenu ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
         <AnimatePresence>
           {showSearch && (
@@ -441,7 +443,7 @@ export default function App() {
             </motion.div>
           )}
           {mobileMenu && (
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="border-t border-white/10 bg-[#08121d] px-5 py-6 md:hidden">
+            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="border-t border-white/10 bg-[#08121d] px-5 py-6 lg:hidden">
               <div className="flex flex-col gap-5 text-white">
                 <button onClick={() => goPage("accueil")} className="text-left font-semibold">Accueil</button>
                 <button onClick={() => goPage("cours")} className="text-left font-semibold">Cours</button>
@@ -449,8 +451,8 @@ export default function App() {
                 <button onClick={() => goSection("methode")} className="text-left font-semibold">Notre méthode</button>
                 <button onClick={() => goSection("videos")} className="text-left font-semibold">Vidéos</button>
                 <button onClick={() => goSection("communaute")} className="text-left font-semibold">Communauté</button>
-                <button onClick={() => { setMobileMenu(false); setShowLogin(true); }} className="text-left font-semibold">Se connecter</button>
-                <button onClick={() => { setMobileMenu(false); setShowOrientation(true); }} className="button-primary mt-1 w-full justify-center">Je me lance <ArrowRight size={17} /></button>
+                <button onClick={() => { setMobileMenu(false); setShowLogin(true); }} className="text-left font-semibold md:hidden">Se connecter</button>
+                <button onClick={() => { setMobileMenu(false); setShowOrientation(true); }} className="button-primary mt-1 w-full justify-center md:hidden">Je me lance <ArrowRight size={17} /></button>
               </div>
             </motion.div>
           )}
@@ -458,23 +460,23 @@ export default function App() {
       </header>
 
       <main>
-        <section id="accueil" style={{ display: page === "accueil" ? undefined : "none" }} className="relative flex min-h-[780px] items-end overflow-hidden bg-[#07111c] md:min-h-[850px] md:items-center">
+        <section id="accueil" style={{ display: page === "accueil" ? undefined : "none" }} className="relative flex min-h-[580px] items-end overflow-hidden bg-[#07111c] md:min-h-[min(100svh,680px)] md:items-center">
           <motion.div style={{ y: heroY, opacity: heroOpacity }} className="absolute inset-0">
             <img src="/images/codecampus-hero.jpg" alt="Développeur apprenant à coder devant son écran" className="hero-image h-full w-full object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,11,18,.93)_0%,rgba(4,11,18,.74)_43%,rgba(4,11,18,.14)_74%),linear-gradient(0deg,rgba(4,11,18,.78)_0%,transparent_45%)]" />
           </motion.div>
-          <div className="page-shell relative z-10 w-full pb-16 pt-36 md:pb-0 md:pt-20">
+          <div className="page-shell relative z-10 w-full pb-12 pt-28 md:pb-8 md:pt-24">
             <motion.div initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }} className="max-w-[720px] text-white">
-              <motion.p variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }} className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-[#ff896d]">
+              <motion.p variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }} className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-[#ff896d]">
                 <span className="h-px w-8 bg-[#ff6b47]" /> La tech s'apprend en la pratiquant
               </motion.p>
-              <motion.h1 variants={{ hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.65 } } }} className="font-display text-[clamp(4.3rem,10.5vw,8.8rem)] font-extrabold leading-[0.78] tracking-[-0.075em]">
+              <motion.h1 variants={{ hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0, transition: { duration: 0.65 } } }} className="font-display text-[clamp(3.3rem,7.2vw,6.4rem)] font-extrabold leading-[0.84] tracking-[-0.065em]">
                 Code<br /><span className="text-[#ff6b47]">Campus.</span>
               </motion.h1>
-              <motion.p variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }} className="mt-8 max-w-[540px] text-[clamp(1.15rem,2vw,1.45rem)] font-medium leading-relaxed text-white/82">
+              <motion.p variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }} className="mt-5 max-w-[520px] text-[clamp(1.05rem,1.6vw,1.25rem)] font-medium leading-relaxed text-white/82">
                 Apprenez les langages qui construisent le monde numérique. À votre rythme, mais jamais seul.
               </motion.p>
-              <motion.div variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }} className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <motion.div variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }} className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <button onClick={() => setShowOrientation(true)} className="button-primary justify-center sm:justify-start">Trouver mon parcours <ArrowRight size={18} /></button>
                 <button onClick={() => goPage("cours")} className="button-ghost justify-center sm:justify-start"><Play size={17} fill="currentColor" /> Explorer les cours</button>
               </motion.div>

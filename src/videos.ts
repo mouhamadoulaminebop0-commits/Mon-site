@@ -18,63 +18,63 @@ export const videoCatalog: Record<string, VideoItem[]> = {
   javascript: [
     {
       id: "Ny3iznrppnU",
-      title: "Apprendre JavaScript — Cours complet",
-      channel: "Cours JavaScript FR",
+      title: "Apprendre JavaScript en 2024 - Cours Complet",
+      channel: "Bproo Dev",
     },
     {
       id: "B2W_NHDax5w",
-      title: "HTML, CSS & JavaScript par la pratique",
-      channel: "Graven",
+      title: "Apprendre HTML, CSS et JavaScript par la pratique - Cours complet pour débutants",
+      channel: "Pentiminax",
     },
   ],
   python: [
     {
       id: "oUJolR5bX6g",
-      title: "Apprendre Python — Tuto complet débutant",
-      channel: "Graven",
+      title: "APPRENDRE PYTHON [TUTO PROGRAMMATION COMPLET DÉBUTANT]",
+      channel: "CodeAvecJonathan",
     },
     {
       id: "QMb0fjH5Rjg",
-      title: "Python : cours complet pour débutants",
-      channel: "ETC School",
+      title: "APPRENDRE PYTHON : COURS COMPLET POUR DEBUTANTS",
+      channel: "ETC SCHOOL",
     },
   ],
   "html-css": [
     {
       id: "Tnym_6qCcNE",
-      title: "HTML & CSS : les bases pour créer un site",
-      channel: "Tuto web FR",
+      title: "[ TUTO ] HTML et CSS : Les BASES pour créer un site web ( initiation débutant 2021 )",
+      channel: "Bertrand . Tech",
     },
     {
       id: "B2W_NHDax5w",
-      title: "HTML, CSS & JavaScript par la pratique",
-      channel: "Graven",
+      title: "Apprendre HTML, CSS et JavaScript par la pratique - Cours complet pour débutants",
+      channel: "Pentiminax",
     },
   ],
   sql: [
     {
       id: "eL80VI4QGTg",
-      title: "Apprendre SQL — Tutoriel complet",
+      title: "Apprendre SQL pour Débutant - Tutoriel SQL COMPLET",
       channel: "Dataseito",
     },
     {
       id: "iHKE_4KeNWQ",
-      title: "Apprendre et maîtriser le SQL",
-      channel: "Grafikart",
+      title: "Apprendre et maitriser SQL : Qu'est ce que le SQL ?",
+      channel: "Grafikart.fr",
     },
   ],
   java: [
     {
       id: "SvPGiy5UXRI",
-      title: "Apprendre Java — Les variables",
-      channel: "Graven",
+      title: "APPRENDRE LE JAVA #2 - LES VARIABLES",
+      channel: "Graven - Développement",
     },
   ],
   c: [
     {
       id: "BxEtijI9uJE",
-      title: "Apprendre à coder en C — Présentation",
-      channel: "Codeurs Pro",
+      title: "Apprendre à coder en C: I.3 - Présentation du langage C",
+      channel: "codeur-pro",
     },
   ],
 };
