@@ -15,7 +15,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import LessonView from "./LessonView";
 import { flattenLessons, fullLessonId, lessonCount } from "./lessons";
 import VideosSection from "./VideosSection";
@@ -27,7 +27,6 @@ type Course = {
   category: "Web" | "Données" | "Logiciel";
   level: string;
   duration: string;
-  lessons: number;
   accent: string;
   ink: string;
   monogram: string;
@@ -43,7 +42,6 @@ const courses: Course[] = [
     category: "Web",
     level: "Débutant",
     duration: "18 h",
-    lessons: 42,
     accent: "#F4D35E",
     ink: "#171717",
     monogram: "JS",
@@ -57,7 +55,6 @@ const courses: Course[] = [
     category: "Données",
     level: "Débutant",
     duration: "16 h",
-    lessons: 36,
     accent: "#9FD7D1",
     ink: "#102A2A",
     monogram: "Py",
@@ -71,7 +68,6 @@ const courses: Course[] = [
     category: "Web",
     level: "Débutant",
     duration: "12 h",
-    lessons: 28,
     accent: "#F3A683",
     ink: "#361B11",
     monogram: "<>",
@@ -85,7 +81,6 @@ const courses: Course[] = [
     category: "Données",
     level: "Intermédiaire",
     duration: "10 h",
-    lessons: 24,
     accent: "#B8B6E8",
     ink: "#24204C",
     monogram: "SQL",
@@ -99,7 +94,6 @@ const courses: Course[] = [
     category: "Logiciel",
     level: "Intermédiaire",
     duration: "22 h",
-    lessons: 48,
     accent: "#A9C5F7",
     ink: "#162E55",
     monogram: "Jv",
@@ -113,7 +107,6 @@ const courses: Course[] = [
     category: "Logiciel",
     level: "Avancé",
     duration: "20 h",
-    lessons: 40,
     accent: "#D0E6A5",
     ink: "#253315",
     monogram: "C",
@@ -279,27 +272,24 @@ function OrientationModal({ onClose, onViewSelection, onResult }: { onClose: () 
   );
 }
 
-function LoginModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    onSuccess();
-  };
+function LoginModal({ onClose }: { onClose: () => void }) {
   return (
     <ModalShell onClose={onClose} label="Connexion">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ff5f3b]">Bon retour parmi nous</p>
-      <h2 className="font-display mt-3 text-4xl font-bold tracking-[-0.045em] text-[#111820]">Reprenez là où vous vous êtes arrêté.</h2>
-      <form onSubmit={submit} className="mt-8 space-y-4">
-        <label className="block text-sm font-semibold text-[#30363c]">
-          Adresse e-mail
-          <input required type="email" placeholder="vous@exemple.fr" className="form-input" />
-        </label>
-        <label className="block text-sm font-semibold text-[#30363c]">
-          Mot de passe
-          <input required type="password" placeholder="8 caractères minimum" minLength={8} className="form-input" />
-        </label>
-        <button type="submit" className="button-primary mt-2 w-full justify-center">Se connecter <ArrowRight size={17} /></button>
-      </form>
-      <p className="mt-5 text-center text-sm text-[#70757a]">Pas encore de compte ? <button onClick={onSuccess} className="font-bold text-[#111820] underline decoration-[#ff6b47] underline-offset-4">Créer un compte</button></p>
+      <div className="py-4 text-center">
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#ff6b47]/15 text-[#ff5f3b]">
+          <Clock3 size={28} />
+        </span>
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#ff5f3b]">Espace apprenant</p>
+        <h2 className="font-display mt-3 text-4xl font-bold tracking-[-0.045em] text-[#111820]">
+          Comptes bientôt disponibles
+        </h2>
+        <p className="mx-auto mt-4 max-w-sm leading-7 text-[#5d6268]">
+          Votre progression est déjà enregistrée localement sur cet appareil.
+        </p>
+        <button onClick={onClose} className="button-primary mx-auto mt-7">
+          Compris <ArrowRight size={17} />
+        </button>
+      </div>
     </ModalShell>
   );
 }
@@ -556,7 +546,7 @@ export default function App() {
                             </div>
                           </div>
                         ) : (
-                          <div className="mt-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#9aa0a4] opacity-0 transition group-hover:opacity-100">
+                          <div className="mt-4 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#9aa0a4]">
                             <span className="h-1 w-1 rounded-full bg-[#ff6b47]" /> {lessonCount(course.id)} leçons
                           </div>
                         )}
@@ -693,7 +683,7 @@ export default function App() {
           />
         )}
         {showOrientation && <OrientationModal onClose={() => setShowOrientation(false)} onViewSelection={() => { setShowOrientation(false); goPage("cours"); }} onResult={selectOrientation} />}
-        {showLogin && <LoginModal onClose={() => setShowLogin(false)} onSuccess={() => { setShowLogin(false); notify("Votre espace apprenant est prêt."); }} />}
+        {showLogin && <LoginModal onClose={() => setShowLogin(false)} />}
         {toast && (
           <motion.div initial={{ opacity: 0, y: 20, x: "-50%" }} animate={{ opacity: 1, y: 0, x: "-50%" }} exit={{ opacity: 0, y: 15, x: "-50%" }} className="fixed bottom-6 left-1/2 z-[120] flex items-center gap-3 rounded-full bg-[#111820] px-5 py-3 text-sm font-semibold text-white shadow-xl">
             <Check size={17} className="text-[#9fd7d1]" /> {toast}
