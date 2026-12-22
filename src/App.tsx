@@ -15,7 +15,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import LessonView from "./LessonView";
 import { flattenLessons, fullLessonId, lessonCount } from "./lessons";
 import VideosSection from "./VideosSection";
@@ -74,7 +74,7 @@ const courses: Course[] = [
     lessons: 28,
     accent: "#F3A683",
     ink: "#361B11",
-    monogram: "<> ",
+    monogram: "<>",
     code: ["<main class='idée'>", "  Créer. Tester.", "</main>"],
     description: "Structurez et stylisez des interfaces accessibles, responsives et agréables à utiliser.",
     modules: ["HTML sémantique", "Maîtriser CSS", "Responsive design", "Portfolio personnel"],
@@ -216,7 +216,7 @@ function CourseModal({ course, onClose, onOpenLessons, progress }: { course: Cou
   );
 }
 
-function OrientationModal({ onClose, onResult }: { onClose: () => void; onResult: (category: string) => void }) {
+function OrientationModal({ onClose, onViewSelection, onResult }: { onClose: () => void; onViewSelection: () => void; onResult: (category: string) => void }) {
   const [step, setStep] = useState(0);
   const questions = [
     {
@@ -272,7 +272,7 @@ function OrientationModal({ onClose, onResult }: { onClose: () => void; onResult
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#d0e6a5] text-[#253315]"><Check size={28} /></span>
           <h2 className="font-display mt-6 text-4xl font-bold tracking-[-0.045em] text-[#111820]">Votre parcours est prêt.</h2>
           <p className="mx-auto mt-4 max-w-sm leading-7 text-[#5d6268]">Nous avons sélectionné les cours les plus adaptés à votre objectif. Retrouvez-les juste en dessous.</p>
-          <button onClick={onClose} className="button-primary mx-auto mt-7">Voir ma sélection <ArrowRight size={17} /></button>
+          <button onClick={onViewSelection} className="button-primary mx-auto mt-7">Voir ma sélection <ArrowRight size={17} /></button>
         </div>
       )}
     </ModalShell>
@@ -377,9 +377,14 @@ export default function App() {
     });
   }, [activeFilter, query]);
 
+  const toastTimerRef = useRef<number | null>(null);
   const notify = (message: string) => {
     setToast(message);
-    window.setTimeout(() => setToast(""), 3200);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast("");
+      toastTimerRef.current = null;
+    }, 3200);
   };
 
   const selectOrientation = (category: string) => {
@@ -403,7 +408,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f7f4ed] text-[#111820] selection:bg-[#ff6b47] selection:text-white">
-      <header className={`absolute inset-x-0 top-0 z-50 border-b border-white/15 transition-colors ${page === "cours" ? "bg-[#0b1722]" : ""}`}>
+      <header className={`absolute inset-x-0 top-0 z-50 border-b border-white/15 transition-colors ${page === "cours" || page === "exercices" ? "bg-[#0b1722]" : ""}`}>
         <div className="page-shell flex h-[76px] items-center justify-between">
           <Logo light onHome={() => goPage("accueil")} />
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Navigation principale">
@@ -645,7 +650,7 @@ export default function App() {
         <div className="page-shell">
           <div className="grid gap-12 border-b border-white/10 pb-14 md:grid-cols-[1.3fr_.7fr_.7fr]">
             <div>
-              <Logo light />
+              <Logo light onHome={() => goPage("accueil")} />
               <p className="mt-5 max-w-sm text-sm leading-6 text-white/48">Une plateforme française pour apprendre à coder par la pratique, quel que soit votre point de départ.</p>
             </div>
             <div>
@@ -685,7 +690,7 @@ export default function App() {
             onClose={() => setLessonCourse(null)}
           />
         )}
-        {showOrientation && <OrientationModal onClose={() => { setShowOrientation(false); goPage("cours"); }} onResult={selectOrientation} />}
+        {showOrientation && <OrientationModal onClose={() => setShowOrientation(false)} onViewSelection={() => { setShowOrientation(false); goPage("cours"); }} onResult={selectOrientation} />}
         {showLogin && <LoginModal onClose={() => setShowLogin(false)} onSuccess={() => { setShowLogin(false); notify("Votre espace apprenant est prêt."); }} />}
         {toast && (
           <motion.div initial={{ opacity: 0, y: 20, x: "-50%" }} animate={{ opacity: 1, y: 0, x: "-50%" }} exit={{ opacity: 0, y: 15, x: "-50%" }} className="fixed bottom-6 left-1/2 z-[120] flex items-center gap-3 rounded-full bg-[#111820] px-5 py-3 text-sm font-semibold text-white shadow-xl">

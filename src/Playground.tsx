@@ -59,8 +59,10 @@ function loadScript(src: string): Promise<void> {
     s.src = src;
     s.dataset.src = src;
     s.onload = () => resolve();
-    s.onerror = () =>
+    s.onerror = () => {
+      s.remove();
       reject(new Error("Impossible de charger le moteur d'exécution (vérifiez votre connexion Internet)."));
+    };
     document.head.appendChild(s);
   });
 }
@@ -71,7 +73,10 @@ async function runPython(code: string): Promise<RunResult> {
     pyReady = (async () => {
       await loadScript("https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js");
       return await (window as unknown as { loadPyodide: () => Promise<unknown> }).loadPyodide();
-    })();
+    })().catch((err) => {
+      pyReady = null;
+      throw err;
+    });
   }
   const py = (await pyReady) as {
     setStdout: (o: { batched: (s: string) => void }) => void;
@@ -79,8 +84,8 @@ async function runPython(code: string): Promise<RunResult> {
     runPythonAsync: (c: string) => Promise<unknown>;
   };
   let out = "";
-  py.setStdout({ batched: (s: string) => { out += s; } });
-  py.setStderr({ batched: (s: string) => { out += s; } });
+  py.setStdout({ batched: (s: string) => { out += s + "\n"; } });
+  py.setStderr({ batched: (s: string) => { out += s + "\n"; } });
   try {
     await py.runPythonAsync(code);
     return { stdout: out.replace(/\n+$/, ""), error: null };
@@ -101,7 +106,10 @@ async function runSQL(code: string): Promise<RunResult> {
       ).initSqlJs({
         locateFile: (f) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}`,
       });
-    })();
+    })().catch((err) => {
+      sqlReady = null;
+      throw err;
+    });
   }
   const SQL = (await sqlReady) as {
     Database: new () => {
@@ -134,8 +142,10 @@ function runJS(code: string): Promise<RunResult> {
     iframe.style.display = "none";
     const logs: string[] = [];
     let finished = false;
+    let timer = 0;
 
     const cleanup = () => {
+      window.clearTimeout(timer);
       window.removeEventListener("message", onMessage);
       iframe.remove();
     };
@@ -146,6 +156,7 @@ function runJS(code: string): Promise<RunResult> {
       resolve(res);
     };
     const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframe.contentWindow) return;
       const data = event.data;
       if (!data || data.__codecampus !== true) return;
       if (data.type === "__done") done({ stdout: logs.join("\n"), error: null });
@@ -153,43 +164,36 @@ function runJS(code: string): Promise<RunResult> {
       else logs.push(String(data.text));
     };
 
+    const safeCode = code.replace(/<\/script>/gi, "<\\/script>");
+    iframe.srcdoc = `<script>
+      (function(){
+        function send(t, args){
+          var text = args.map(function(x){
+            try { return typeof x === 'object' ? JSON.stringify(x) : String(x); }
+            catch(e){ return String(x); }
+          }).join(' ');
+          parent.postMessage({ __codecampus: true, type: t, text: text }, '*');
+        }
+        ['log','info','warn','error'].forEach(function(m){
+          var o = console[m];
+          console[m] = function(){ send(m, [].slice.call(arguments)); o.apply(console, arguments); };
+        });
+        window.onerror = function(msg){ send('error', [String(msg)]); };
+        try {
+          ${safeCode}
+        } catch(e){
+          send('error', [e && e.message ? e.message : String(e)]);
+        }
+        setTimeout(function(){ parent.postMessage({ __codecampus: true, type: '__done' }, '*'); }, 0);
+      })();
+    <\/script>`;
+
     window.addEventListener("message", onMessage);
-    document.body.appendChild(iframe);
-    const doc = iframe.contentDocument;
-    if (!doc) {
-      done({ stdout: "", error: "Impossible de créer l'environnement d'exécution." });
-      return;
-    }
-    doc.open();
-    doc.write(
-      `<script>
-        (function(){
-          function send(t, args){
-            var text = args.map(function(x){
-              try { return typeof x === 'object' ? JSON.stringify(x) : String(x); }
-              catch(e){ return String(x); }
-            }).join(' ');
-            parent.postMessage({ __codecampus: true, type: t, text: text }, '*');
-          }
-          ['log','info','warn','error'].forEach(function(m){
-            var o = console[m];
-            console[m] = function(){ send(m, [].slice.call(arguments)); o.apply(console, arguments); };
-          });
-          window.onerror = function(msg){ send('error', [String(msg)]); };
-          try {
-            ${code}
-          } catch(e){
-            send('error', [e && e.message ? e.message : String(e)]);
-          }
-          setTimeout(function(){ parent.postMessage({ __codecampus: true, type: '__done' }, '*'); }, 0);
-        })();
-      <\/script>`,
-    );
-    doc.close();
-    window.setTimeout(
+    timer = window.setTimeout(
       () => done({ stdout: logs.join("\n"), error: "Exécution interrompue : boucle infinie ou délai dépassé." }),
       4000,
     );
+    document.body.appendChild(iframe);
   });
 }
 
@@ -264,8 +268,8 @@ export default function Playground() {
     () => exercises.filter((e) => e.lang === lang && (difficulty === "Tous" || e.difficulty === difficulty)),
     [lang, difficulty],
   );
-  const [activeId, setActiveId] = useState<string>(list[0].id);
-  const active = exercises.find((e) => e.id === activeId) ?? exercises[0];
+  const [activeId, setActiveId] = useState<string>(list[0]?.id ?? "");
+  const active = list.find((e) => e.id === activeId) ?? list[0] ?? exercises[0];
 
   const [code, setCode] = useState(active.starter);
   const [result, setResult] = useState<RunResult | null>(null);
@@ -409,48 +413,74 @@ export default function Playground() {
             </p>
 
             <div className="mt-4 space-y-2">
-              {list.map((ex, index) => {
-                const isActive = ex.id === activeId;
-                const isSolved = solved.has(ex.id);
-                return (
+              {list.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/15 px-4 py-6 text-center text-xs text-white/50">
+                  <p>Aucun exercice pour ce filtre.</p>
                   <button
-                    key={ex.id}
-                    onClick={() => setActiveId(ex.id)}
-                    className={cn(
-                      "flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition",
-                      isActive
-                        ? "border-[#ff6b47]/60 bg-white/[0.06]"
-                        : "border-white/10 hover:border-white/25 hover:bg-white/[0.03]",
-                    )}
+                    onClick={() => setDifficulty("Tous")}
+                    className="mt-2 font-bold text-[#ff896d] underline underline-offset-4"
                   >
-                    <span
+                    Afficher tous les niveaux
+                  </button>
+                </div>
+              ) : (
+                list.map((ex, index) => {
+                  const isActive = ex.id === activeId;
+                  const isSolved = solved.has(ex.id);
+                  return (
+                    <button
+                      key={ex.id}
+                      onClick={() => setActiveId(ex.id)}
                       className={cn(
-                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
-                        isSolved
-                          ? "bg-[#3fae7f] text-white"
-                          : isActive
-                            ? "bg-white/15 text-white"
-                            : "bg-white/5 text-white/40",
+                        "flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition",
+                        isActive
+                          ? "border-[#ff6b47]/60 bg-white/[0.06]"
+                          : "border-white/10 hover:border-white/25 hover:bg-white/[0.03]",
                       )}
                     >
-                      {isSolved ? <Check size={13} strokeWidth={3} /> : index + 1}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{ex.title}</span>
-                      <span className="text-[11px] text-white/40">{ex.difficulty}</span>
-                    </span>
-                    {!exerciseLangs.find((l) => l.id === ex.lang)!.runnable && (
-                      <span className="shrink-0 rounded-full bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white/40">
-                        Lecture
+                      <span
+                        className={cn(
+                          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
+                          isSolved
+                            ? "bg-[#3fae7f] text-white"
+                            : isActive
+                              ? "bg-white/15 text-white"
+                              : "bg-white/5 text-white/40",
+                        )}
+                      >
+                        {isSolved ? <Check size={13} strokeWidth={3} /> : index + 1}
                       </span>
-                    )}
-                  </button>
-                );
-              })}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{ex.title}</span>
+                        <span className="text-[11px] text-white/40">{ex.difficulty}</span>
+                      </span>
+                      {!exerciseLangs.find((l) => l.id === ex.lang)!.runnable && (
+                        <span className="shrink-0 rounded-full bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white/40">
+                          Lecture
+                        </span>
+                      )}
+                    </button>
+                  );
+                })
+              )}
             </div>
           </aside>
 
           {/* Éditeur + sortie */}
+          {list.length === 0 ? (
+            <div className="flex min-h-[280px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
+              <Code2 size={32} className="text-white/30" />
+              <p className="mt-4 text-sm font-semibold text-white/75">
+                Aucun exercice « {difficulty} » disponible pour ce langage.
+              </p>
+              <button
+                onClick={() => setDifficulty("Tous")}
+                className="mt-4 rounded-full bg-[#ff6b47] px-5 py-2.5 text-xs font-bold text-[#15120f] transition hover:bg-[#ff8567]"
+              >
+                Voir tous les exercices
+              </button>
+            </div>
+          ) : (
           <div className="space-y-4">
             {/* Énoncé */}
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
@@ -524,6 +554,7 @@ export default function Playground() {
             {/* Sortie */}
             <OutputPanel active={active} code={code} result={result} status={status} />
           </div>
+          )}
         </div>
       </div>
     </section>
