@@ -12,7 +12,6 @@ import {
   Search,
   Sparkles,
   Terminal,
-  Users,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -576,7 +575,6 @@ export default function App() {
                 {[
                   [BookOpen, "Une progression claire", "Des leçons de 15 minutes qui vont à l'essentiel."],
                   [Terminal, "Un éditeur dans le navigateur", "Aucune installation. Votre code prend vie immédiatement."],
-                  [Users, "Des mentors disponibles", "Un blocage ? La communauté vous aide à avancer."],
                 ].map(([Icon, title, text]) => {
                   const FeatureIcon = Icon as typeof BookOpen;
                   return (
